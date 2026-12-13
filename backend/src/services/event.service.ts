@@ -7,6 +7,7 @@ import {
   findEventByCode,
   findEventById,
   findUpcomingEvents,
+  searchUpcomingEvents,
   updateEvent
 } from "../repositories/event.repository";
 
@@ -21,6 +22,56 @@ const eventSchema = z.object({
 });
 
 const updateEventSchema = eventSchema.partial();
+
+const searchSchema = z.object({
+  name: z.string().trim().optional(),
+  venue: z.string().trim().optional(),
+  category: z.string().trim().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  minPrice: z.coerce.number().nonnegative().optional(),
+  maxPrice: z.coerce.number().nonnegative().optional()
+}).superRefine((data, context) => {
+  if (data.startDate && Number.isNaN(Date.parse(data.startDate))) {
+    context.addIssue({
+      code: "custom",
+      path: ["startDate"],
+      message: "Invalid start date"
+    });
+  }
+
+  if (data.endDate && Number.isNaN(Date.parse(data.endDate))) {
+    context.addIssue({
+      code: "custom",
+      path: ["endDate"],
+      message: "Invalid end date"
+    });
+  }
+
+  if (
+    data.startDate &&
+    data.endDate &&
+    new Date(data.startDate) > new Date(data.endDate)
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["endDate"],
+      message: "End date must be on or after start date"
+    });
+  }
+
+  if (
+    data.minPrice !== undefined &&
+    data.maxPrice !== undefined &&
+    data.minPrice > data.maxPrice
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["maxPrice"],
+      message: "Maximum price must be greater than or equal to minimum price"
+    });
+  }
+});
 
 export class EventError extends Error {
   constructor(
@@ -75,6 +126,31 @@ export const createNewEvent = async (input: unknown) => {
 
 export const getUpcomingEvents = async () => {
   return findUpcomingEvents();
+};
+
+export const searchEvents = async (input: unknown) => {
+  const filters = searchSchema.parse(input);
+
+  const startDate = filters.startDate
+    ? new Date(filters.startDate)
+    : undefined;
+
+  let endDate: Date | undefined;
+
+  if (filters.endDate) {
+    endDate = new Date(filters.endDate);
+    endDate.setDate(endDate.getDate() + 1);
+  }
+
+  return searchUpcomingEvents({
+    name: filters.name || undefined,
+    venue: filters.venue || undefined,
+    category: filters.category || undefined,
+    startDate,
+    endDate,
+    minPrice: filters.minPrice,
+    maxPrice: filters.maxPrice
+  });
 };
 
 export const updateExistingEvent = async (

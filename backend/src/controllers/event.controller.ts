@@ -7,6 +7,7 @@ import {
   deleteExistingEvent,
   EventError,
   getUpcomingEvents,
+  searchEvents,
   updateExistingEvent
 } from "../services/event.service";
 
@@ -54,9 +55,20 @@ export const getEventsController = async (
   try {
     const events = await getUpcomingEvents();
 
-    return res.status(200).json({
-      events
-    });
+    return res.status(200).json({ events });
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
+export const searchEventsController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const events = await searchEvents(req.query);
+
+    return res.status(200).json({ events });
   } catch (error) {
     return handleError(error, res);
   }

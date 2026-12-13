@@ -38,6 +38,59 @@ export const findUpcomingEvents = () => {
   });
 };
 
+export const searchUpcomingEvents = (filters: {
+  name?: string;
+  venue?: string;
+  category?: string;
+  startDate?: Date;
+  endDate?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+}) => {
+  return prisma.event.findMany({
+    where: {
+      dateTime: {
+        gt: new Date(),
+        ...(filters.startDate && { gte: filters.startDate }),
+        ...(filters.endDate && { lt: filters.endDate })
+      },
+      ...(filters.name && {
+        name: {
+          contains: filters.name,
+          mode: "insensitive"
+        }
+      }),
+      ...(filters.venue && {
+        venue: {
+          contains: filters.venue,
+          mode: "insensitive"
+        }
+      }),
+      ...(filters.category && {
+        category: {
+          contains: filters.category,
+          mode: "insensitive"
+        }
+      }),
+      ...(filters.minPrice !== undefined || filters.maxPrice !== undefined
+        ? {
+            ticketPrice: {
+              ...(filters.minPrice !== undefined && {
+                gte: filters.minPrice
+              }),
+              ...(filters.maxPrice !== undefined && {
+                lte: filters.maxPrice
+              })
+            }
+          }
+        : {})
+    },
+    orderBy: {
+      dateTime: "asc"
+    }
+  });
+};
+
 export const updateEvent = (
   id: string,
   data: {

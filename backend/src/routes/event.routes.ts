@@ -5,6 +5,7 @@ import {
   createEventController,
   deleteEventController,
   getEventsController,
+  searchEventsController,
   updateEventController
 } from "../controllers/event.controller";
 
@@ -15,10 +16,11 @@ import {
 
 const router = Router();
 
-// Public: list upcoming events
+// Public routes
 router.get("/", getEventsController);
+router.get("/search", searchEventsController);
 
-// Admin only: create an event
+// Admin-only routes
 router.post(
   "/",
   authenticate,
@@ -26,7 +28,6 @@ router.post(
   createEventController
 );
 
-// Admin only: update an event
 router.put(
   "/:id",
   authenticate,
@@ -34,7 +35,6 @@ router.put(
   updateEventController
 );
 
-// Admin only: delete an event
 router.delete(
   "/:id",
   authenticate,
