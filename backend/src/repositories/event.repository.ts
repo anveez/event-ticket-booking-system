@@ -109,6 +109,18 @@ export const updateEvent = (
   });
 };
 
+// Atomically increment available seats
+export const addSeatsToEvent = (id: string, seats: number) => {
+  return prisma.event.update({
+    where: { id },
+    data: {
+      seatsAvailable: {
+        increment: seats
+      }
+    }
+  });
+};
+
 export const deleteEvent = (id: string) => {
   return prisma.event.delete({
     where: { id }

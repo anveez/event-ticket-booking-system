@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { ZodError } from "zod";
 
 import {
+  addSeatsToExistingEvent,
   createNewEvent,
   deleteExistingEvent,
   EventError,
@@ -86,6 +87,25 @@ export const updateEventController = async (
 
     return res.status(200).json({
       message: "Event updated successfully",
+      event
+    });
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
+export const addSeatsController = async (
+  req: Request<{ id: string }>,
+  res: Response
+) => {
+  try {
+    const event = await addSeatsToExistingEvent(
+      req.params.id,
+      req.body
+    );
+
+    return res.status(200).json({
+      message: "Seats added successfully",
       event
     });
   } catch (error) {

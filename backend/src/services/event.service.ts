@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import {
+  addSeatsToEvent,
   createEvent,
   deleteEvent,
   findEventByCode,
@@ -22,6 +23,10 @@ const eventSchema = z.object({
 });
 
 const updateEventSchema = eventSchema.partial();
+
+const addSeatsSchema = z.object({
+  seats: z.number().int().positive()
+});
 
 const searchSchema = z.object({
   name: z.string().trim().optional(),
@@ -182,6 +187,25 @@ export const updateExistingEvent = async (
 
   try {
     return await updateEvent(id, data);
+  } catch (error) {
+    handleDatabaseError(error);
+  }
+};
+
+export const addSeatsToExistingEvent = async (
+  id: string,
+  input: unknown
+) => {
+  const { seats } = addSeatsSchema.parse(input);
+
+  const existingEvent = await findEventById(id);
+
+  if (!existingEvent) {
+    throw new EventError("Event not found", 404);
+  }
+
+  try {
+    return await addSeatsToEvent(id, seats);
   } catch (error) {
     handleDatabaseError(error);
   }

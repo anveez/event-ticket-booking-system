@@ -2,6 +2,7 @@
 import { Router } from "express";
 
 import {
+  addSeatsController,
   createEventController,
   deleteEventController,
   getEventsController,
@@ -26,6 +27,13 @@ router.post(
   authenticate,
   requireAdmin,
   createEventController
+);
+
+router.post(
+  "/:id/seats",
+  authenticate,
+  requireAdmin,
+  addSeatsController
 );
 
 router.put(
