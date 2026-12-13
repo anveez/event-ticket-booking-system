@@ -1,6 +1,9 @@
 
 import { z } from "zod";
-import { createBooking } from "../repositories/booking.repository";
+import {
+  createBooking,
+  findBookingsByUserId
+} from "../repositories/booking.repository";
 
 const bookingSchema = z.object({
   eventId: z.string().uuid(),
@@ -52,4 +55,8 @@ export const bookEvent = async (
 
     throw error;
   }
+};
+
+export const getMyBookings = async (userId: string) => {
+  return findBookingsByUserId(userId);
 };

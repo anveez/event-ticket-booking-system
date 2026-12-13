@@ -3,7 +3,8 @@ import { Request, Response } from "express";
 import { ZodError } from "zod";
 import {
   bookEvent,
-  BookingError
+  BookingError,
+  getMyBookings
 } from "../services/booking.service";
 
 export const createBookingController = async (
@@ -40,6 +41,29 @@ export const createBookingController = async (
       });
     }
 
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
+
+export const getMyBookingsController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        message: "Authentication required"
+      });
+    }
+
+    const bookings = await getMyBookings(req.user.userId);
+
+    return res.status(200).json({ bookings });
+  } catch (error) {
     console.error(error);
 
     return res.status(500).json({

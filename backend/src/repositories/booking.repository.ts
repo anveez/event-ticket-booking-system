@@ -23,7 +23,6 @@ export const createBooking = async (
       throw new Error("INSUFFICIENT_SEATS");
     }
 
-    // Conditional update prevents concurrent requests from overselling.
     const seatUpdate = await transaction.event.updateMany({
       where: {
         id: eventId,
@@ -39,15 +38,25 @@ export const createBooking = async (
       throw new Error("BOOKING_NOT_AVAILABLE");
     }
 
-    const totalPrice = event.ticketPrice.mul(tickets);
-
     return transaction.booking.create({
       data: {
         userId,
         eventId,
         tickets,
-        totalPrice
+        totalPrice: event.ticketPrice.mul(tickets)
       }
     });
+  });
+};
+
+export const findBookingsByUserId = (userId: string) => {
+  return prisma.booking.findMany({
+    where: { userId },
+    include: {
+      event: true
+    },
+    orderBy: {
+      bookedAt: "desc"
+    }
   });
 };
