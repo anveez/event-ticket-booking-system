@@ -198,12 +198,6 @@ export const addSeatsToExistingEvent = async (
 ) => {
   const { seats } = addSeatsSchema.parse(input);
 
-  const existingEvent = await findEventById(id);
-
-  if (!existingEvent) {
-    throw new EventError("Event not found", 404);
-  }
-
   try {
     return await addSeatsToEvent(id, seats);
   } catch (error) {
