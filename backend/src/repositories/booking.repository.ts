@@ -60,3 +60,67 @@ export const findBookingsByUserId = (userId: string) => {
     }
   });
 };
+
+export const cancelBookingById = async (
+  bookingId: string,
+  userId: string
+) => {
+  return prisma.$transaction(async (transaction) => {
+    const booking = await transaction.booking.findUnique({
+      where: { id: bookingId },
+      include: { event: true }
+    });
+
+    if (!booking) {
+      throw new Error("BOOKING_NOT_FOUND");
+    }
+
+    if (booking.userId !== userId) {
+      throw new Error("BOOKING_FORBIDDEN");
+    }
+
+    if (booking.status === "CANCELLED") {
+      throw new Error("BOOKING_ALREADY_CANCELLED");
+    }
+
+    if (booking.event.dateTime <= new Date()) {
+      throw new Error("EVENT_ALREADY_STARTED");
+    }
+
+    const bookingUpdate = await transaction.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId,
+        status: "CONFIRMED"
+      },
+      data: {
+        status: "CANCELLED"
+      }
+    });
+
+    if (bookingUpdate.count !== 1) {
+      throw new Error("BOOKING_ALREADY_CANCELLED");
+    }
+
+    const seatUpdate = await transaction.event.updateMany({
+      where: {
+        id: booking.eventId,
+        dateTime: { gt: new Date() }
+      },
+      data: {
+        seatsAvailable: {
+          increment: booking.tickets
+        }
+      }
+    });
+
+    if (seatUpdate.count !== 1) {
+      throw new Error("EVENT_ALREADY_STARTED");
+    }
+
+    return transaction.booking.findUnique({
+      where: { id: bookingId },
+      include: { event: true }
+    });
+  });
+};
