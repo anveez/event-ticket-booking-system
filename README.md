@@ -181,8 +181,8 @@ Add the actual results from your completed test runs below.
 
 | Test Suite | Test Results | Coverage |
 |---|---|---|
-| Backend - Jest | Update with actual result | Update with actual coverage |
-| Frontend - Vitest | Update with actual result | Report if available |
+| Backend - Jest | 10 suites passed, 51 tests passed | 87.36% statements, 68.94% branches, 96.66% functions, 86.19% lines |
+| Frontend - Vitest | 1 test file passed, 4 tests passed | Not configured |
 
 ## Screenshots
 
