@@ -1,0 +1,39 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "Event Ticket Booking System Backend",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+   "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "*",
+    "bcrypt": "*",
+    "cors": "*",
+    "dotenv": "*",
+    "express": "*",
+    "jsonwebtoken": "*",
+    "pg": "^8.23.1",
+    "zod": "*"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "*",
+    "@types/cors": "*",
+    "@types/express": "*",
+    "@types/jest": "^30.0.0",
+    "@types/jsonwebtoken": "*",
+    "@types/node": "*",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "*",
+    "jest": "*",
+    "prisma": "^7.10.1",
+    "supertest": "*",
+    "ts-jest": "*",
+    "ts-node-dev": "*",
+    "typescript": "*"
+  }
+}
